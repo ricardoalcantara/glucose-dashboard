@@ -59,6 +59,10 @@ docker compose --profile worker up --build
 
 Without the `worker` profile, Compose starts only the dashboard.
 
+## Desktop overlay
+
+`overlay` is a Rust program for Linux and Windows that keeps the current glucose on top of other windows and notifies when it falls to 90, 80 and 70 mg/dL. It reads the same API with the same `API_KEY`. See [overlay/README.md](overlay/README.md).
+
 ## Images
 
 Compose tags and pulls two GHCR images. `IMAGE_TAG` selects the tag and defaults to `latest`.
@@ -77,7 +81,7 @@ IMAGE_TAG=v0.1.0 docker compose --profile worker pull
 
 ## Release
 
-Only a pushed `v*` tag publishes images.
+Only a pushed `v*` tag publishes images and overlay packages.
 
 1. Land the change on `main` and push it.
 2. Choose a new `v*` tag that is not already on the repo, for example `v0.1.0`.
@@ -88,7 +92,7 @@ git tag v0.1.0
 git push origin v0.1.0
 ```
 
-4. The Release workflow checks out that tag, runs `go test ./...` and `npm test` in `workers/librelinkup`, then pushes `linux/amd64` and `linux/arm64` for both images as `:v0.1.0` and `:latest`.
+4. The Release workflow checks out that tag, runs `go test ./...`, `npm test` in `workers/librelinkup` and `cargo test` in `overlay`, then pushes `linux/amd64` and `linux/arm64` for both images as `:v0.1.0` and `:latest`. After that it creates a GitHub release with the overlay packages for Linux and Windows.
 5. Confirm the workflow on GitHub. Pull with `IMAGE_TAG=v0.1.0 docker compose pull`. Add `--profile worker` for the LibreLinkUp image. `latest` tracks the newest successful tag.
 6. To publish again, repeat from a newer commit with a new tag. Do not reuse a tag. Moving an existing tag does not replace the published images unless that tag is pushed again.
 
@@ -122,6 +126,7 @@ Readings are stored in UTC. The timezone is used only for display.
 
 ```bash
 go test ./...
+(cd overlay && cargo test)
 ```
 
 ## Design notes

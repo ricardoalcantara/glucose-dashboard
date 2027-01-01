@@ -38,8 +38,64 @@ jobs:
         working-directory: workers/librelinkup
         run: npm ci && npm test
 
+  overlay:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            platform: linux-x86_64
+          - os: windows-latest
+            platform: windows-x86_64
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+        working-directory: overlay
+    env:
+      PACKAGE: glucose-overlay-${{ github.ref_name }}-${{ matrix.platform }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install ALSA headers
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y libasound2-dev
+
+      - name: Set up Rust
+        run: rustup toolchain install stable --profile minimal && rustup default stable
+
+      - name: Test overlay
+        run: cargo test --locked
+
+      - name: Build overlay
+        run: cargo build --release --locked
+
+      - name: Package for Linux
+        if: runner.os == 'Linux'
+        run: |
+          mkdir -p "dist/$PACKAGE"
+          cp target/release/glucose-overlay glucose-overlay.service README.md "dist/$PACKAGE/"
+          tar -C dist -czf "dist/$PACKAGE.tar.gz" "$PACKAGE"
+
+      - name: Package for Windows
+        if: runner.os == 'Windows'
+        run: |
+          mkdir -p "dist/$PACKAGE"
+          cp target/release/glucose-overlay.exe README.md "dist/$PACKAGE/"
+          cd dist && 7z a "$PACKAGE.zip" "$PACKAGE"
+
+      - name: Upload package
+        uses: actions/upload-artifact@v4
+        with:
+          name: overlay-${{ matrix.platform }}
+          path: |
+            overlay/dist/*.tar.gz
+            overlay/dist/*.zip
+          if-no-files-found: error
+
   docker:
-    needs: test
+    needs: [test, overlay]
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -85,3 +141,25 @@ jobs:
           platforms: linux/amd64,linux/arm64
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
+
+  release:
+    needs: [docker, overlay]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Download overlay packages
+        uses: actions/download-artifact@v4
+        with:
+          pattern: overlay-*
+          path: dist
+          merge-multiple: true
+
+      - name: Checksums
+        working-directory: dist
+        run: sha256sum glucose-overlay-* > SHA256SUMS
+
+      - name: Publish GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" dist/* --repo "$GITHUB_REPOSITORY" --verify-tag --generate-notes

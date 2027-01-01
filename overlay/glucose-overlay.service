@@ -1,0 +1,13 @@
+[Unit]
+Description=Glucose overlay
+PartOf=graphical-session.target
+After=graphical-session.target
+
+[Service]
+ExecStart=%h/.local/bin/glucose-overlay
+# "Fechar" in the menu exits cleanly and is respected; a crash is not.
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=graphical-session.target
