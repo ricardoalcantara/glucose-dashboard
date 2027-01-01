@@ -61,7 +61,7 @@ Without the `worker` profile, Compose starts only the dashboard.
 
 ## Desktop overlay
 
-`overlay` is a Rust program for Linux and Windows that keeps the current glucose on top of other windows and notifies when it falls to 90, 80 and 70 mg/dL. It reads the same API with the same `API_KEY`. See [overlay/README.md](overlay/README.md).
+`overlay` is a Rust program for Linux and Windows that keeps the current glucose on top of other windows and notifies when it falls to 90, 80 and 70 mg/dL. It reads the same API with the same `API_KEY`. On Linux it comes with a systemd user service, an applications menu entry and an optional timer that reopens it. See [overlay/README.md](overlay/README.md).
 
 ## Images
 

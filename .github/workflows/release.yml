@@ -75,7 +75,7 @@ jobs:
         if: runner.os == 'Linux'
         run: |
           mkdir -p "dist/$PACKAGE"
-          cp target/release/glucose-overlay glucose-overlay.service README.md "dist/$PACKAGE/"
+          cp target/release/glucose-overlay glucose-overlay.service glucose-overlay-reopen.timer glucose-overlay.desktop README.md "dist/$PACKAGE/"
           tar -C dist -czf "dist/$PACKAGE.tar.gz" "$PACKAGE"
 
       - name: Package for Windows

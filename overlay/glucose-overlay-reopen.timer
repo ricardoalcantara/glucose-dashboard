@@ -1,0 +1,12 @@
+[Unit]
+Description=Reopen the glucose overlay every 5 minutes if it was closed
+PartOf=graphical-session.target
+After=graphical-session.target
+
+[Timer]
+OnCalendar=*:0/5
+AccuracySec=5s
+Unit=glucose-overlay.service
+
+[Install]
+WantedBy=graphical-session.target

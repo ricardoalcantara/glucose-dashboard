@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Name=Glucose overlay
+Name[pt_BR]=Glicose
+Comment=Show the current glucose on top of other windows
+Comment[pt_BR]=Mostra a glicose atual por cima das outras janelas
+Exec=systemctl --user start glucose-overlay.service
+Icon=utilities-system-monitor
+Terminal=false
+Categories=Utility;
+Keywords=glucose;glicose;cgm;
+StartupNotify=false
+StartupWMClass=glucose-overlay

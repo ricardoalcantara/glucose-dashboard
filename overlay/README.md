@@ -49,6 +49,24 @@ systemctl --user enable --now glucose-overlay
 
 On Wayland the window runs through XWayland, which the desktop must provide.
 
+### Open from the applications menu
+
+`glucose-overlay.desktop` adds the overlay to the applications menu, to open it again after closing it. It starts the service above, so install that first. Opening it twice does not create a second window.
+
+```bash
+install -Dm644 glucose-overlay.desktop ~/.local/share/applications/glucose-overlay.desktop
+```
+
+### Reopen by itself
+
+`glucose-overlay-reopen.timer` is optional. Every 5 minutes of the clock (10:00, 10:05 and so on) it opens the overlay again if it was closed, so closing the window only hides it for a while. It also needs the service.
+
+```bash
+install -Dm644 glucose-overlay-reopen.timer ~/.config/systemd/user/glucose-overlay-reopen.timer
+systemctl --user daemon-reload
+systemctl --user enable --now glucose-overlay-reopen.timer
+```
+
 ## Build
 
 Rust 1.88 or newer. On Linux the ALSA headers are also needed (`libasound2-dev` on Debian and Ubuntu).
